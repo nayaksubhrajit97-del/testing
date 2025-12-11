@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Animated Single-File Website</title>
+  <meta name="description" content="A single-file static website with modern CSS animations and small JS interactions." />
+
+  <style>
+    /* Reset & base */
+    :root{
+      --bg1: #0f172a; /* dark navy */
+      --glass: rgba(255,255,255,0.06);
+      --accent: #7c3aed; /* violet */
+      --accent-2: #06b6d4; /* cyan */
+      --text: #e6eef8;
+      --muted: rgba(230,238,248,0.7);
+      --card: rgba(255,255,255,0.03);
+      --radius: 14px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+      background: radial-gradient(1200px 600px at 10% 10%, rgba(124,58,237,0.10), transparent),
+                  radial-gradient(1000px 500px at 90% 90%, rgba(6,182,212,0.08), transparent),
+                  var(--bg1);
+      color:var(--text);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      padding:32px;
+      display:flex;
+      align-items:flex-start;
+      justify-content:center;
+    }
+
+    /* Page wrapper */
+    .site{
+      width:100%;
+      max-width:1100px;
+      min-height:80vh;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:20px;
+      padding:28px;
+      box-shadow: 0 10px 30px rgba(2,6,23,0.6), inset 0 1px 0 rgba(255,255,255,0.02);
+      position:relative;
+      overflow:hidden;
+      backdrop-filter: blur(6px) saturate(120%);
+    }
+
+    /* Floating decorative blobs */
+    .blob{
+      position:absolute;
+      filter: blur(60px) opacity(0.7);
+      transform: translateZ(0);
+      mix-blend-mode:screen;
+      pointer-events:none;
+      animation: float 8s ease-in-out infinite;
+    }
+    .blob.b1{width:380px;height:380px;border-radius:50%;left:-120px;top:-120px;background:linear-gradient(45deg,var(--accent),transparent);animation-duration:12s}
+    .blob.b2{width:260px;height:260px;border-radius:50%;right:-80px;bottom:-80px;background:linear-gradient(45deg,var(--accent-2),transparent);animation-duration:10s}
+    @keyframes float{0%{transform:translateY(0) scale(1)}50%{transform:translateY(-18px) scale(1.02)}100%{transform:translateY(0) scale(1)}}
+
+    /* header */
+    header{
+      display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;
+    }
+    .brand{display:flex;align-items:center;gap:14px}
+    .logo{
+      width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent-2));
+      display:grid;place-items:center;font-weight:700;font-size:20px;color:white;box-shadow: 0 6px 18px rgba(124,58,237,0.15);
+    }
+    nav{display:flex;gap:12px;align-items:center}
+    nav a{color:var(--muted);text-decoration:none;padding:8px 12px;border-radius:10px;font-weight:600}
+    nav a:hover{color:var(--text);background:var(--glass)}
+
+    /* hero */
+    .hero{
+      display:grid;grid-template-columns:1fr 420px;gap:28px;align-items:center;margin-bottom:28px;
+    }
+    .hero-left{padding:18px}
+    h1{font-size: clamp(28px, 4vw, 44px);margin:0 0 8px 0;line-height:1.03}
+    .type{color:var(--accent);font-weight:700}
+    p.lead{color:var(--muted);margin:0 0 20px 0}
+
+    /* Call-to-action buttons */
+    .cta{display:flex;gap:12px}
+    .btn{padding:10px 16px;border-radius:10px;border:0;cursor:pointer;font-weight:700}
+    .btn.primary{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:white;box-shadow:0 8px 24px rgba(6,182,212,0.08);}
+    .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--text)}
+
+    /* animated screenshot card */
+    .mock{
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:16px;padding:14px;box-shadow:0 10px 30px rgba(2,6,23,0.6);position:relative;overflow:hidden;
+    }
+    .screen{
+      width:100%;height:300px;border-radius:12px;background:linear-gradient(180deg,#071124, #071330);display:flex;flex-direction:column;gap:8px;padding:14px;
+      color:var(--muted);font-family:monospace;font-size:13px;position:relative;overflow:hidden;
+      border:1px solid rgba(255,255,255,0.02);
+    }
+    .terminal-line{opacity:0;transform:translateY(6px);animation: slideup 0.6s forwards;}
+    .terminal-line:nth-child(1){animation-delay:0.25s}
+    .terminal-line:nth-child(2){animation-delay:0.45s}
+    .terminal-line:nth-child(3){animation-delay:0.65s}
+    .terminal-line:nth-child(4){animation-delay:0.85s}
+    @keyframes slideup{to{opacity:1;transform:none}}
+
+    /* grid of features */
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+    .card{background:var(--card);padding:16px;border-radius:12px;backdrop-filter: blur(6px);transition:transform .36s cubic-bezier(.2,.9,.3,1), box-shadow .36s;transform-origin:center left}
+    .card:hover{transform:translateY(-8px) scale(1.01);box-shadow:0 18px 40px rgba(2,6,23,0.6)}
+    .card h3{margin:0 0 8px 0}
+    .card p{margin:0;color:var(--muted);font-size:14px}
+
+    /* reveal on scroll */
+    .reveal{opacity:0;transform:translateY(16px);transition:all .7s cubic-bezier(.2,.9,.3,1)}
+    .reveal.visible{opacity:1;transform:none}
+
+    /* footer */
+    footer{margin-top:20px;display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:13px}
+
+    /* responsive */
+    @media (max-width:900px){
+      .hero{grid-template-columns:1fr;}
+      .mock{order:-1}
+    }
+
+    /* small floating animation for icons */
+    .pulse{display:inline-block;animation:pulse 2s infinite}
+    @keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.06)}100%{transform:scale(1)}}
+
+    /* fancy gradient text stroke */
+    .glow{background:linear-gradient(90deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800}
+
+    /* tiny form */
+    .form-row{display:flex;gap:8px}
+    input[type="email"]{flex:1;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:var(--text)}
+
+    /* subtle floating cards animation */
+    .floaty{animation: floaty 6s ease-in-out infinite}
+    @keyframes floaty{0%{transform:translateY(0)}50%{transform:translateY(-6px)}100%{transform:translateY(0)} }
+
+  </style>
+</head>
+<body>
+  <div class="site" id="site">
+
+    <div class="blob b1" aria-hidden></div>
+    <div class="blob b2" aria-hidden></div>
+
+    <header>
+      <div class="brand">
+        <div class="logo">A</div>
+        <div>
+          <div style="font-weight:700">AniSite</div>
+          <div style="font-size:12px;color:var(--muted)">single-file animated demo</div>
+        </div>
+      </div>
+
+      <nav>
+        <a href="#features">Features</a>
+        <a href="#examples">Examples</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-left">
+          <h1>Build beautiful websites — fast. <span class="type">Animated & responsive.</span></h1>
+          <p class="lead">A clean, single-file static website with CSS-driven motion, hover interactions and a tiny sprinkle of JavaScript for reveal and typing effects. Copy, edit & deploy.</p>
+
+          <div class="cta">
+            <button class="btn primary" id="demoBtn">Try demo</button>
+            <button class="btn ghost" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Contact</button>
+          </div>
+
+          <div style="margin-top:18px;display:flex;gap:8px;align-items:center">
+            <div class="pulse" title="built with CSS">✨</div>
+            <div style="color:var(--muted);font-size:13px">No build step • Works offline</div>
+          </div>
+
+        </div>
+
+        <div class="mock floaty">
+          <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
+            <div style="width:10px;height:10px;border-radius:50%;background:#ff5f56"></div>
+            <div style="width:10px;height:10px;border-radius:50%;background:#ffbd2e"></div>
+            <div style="width:10px;height:10px;border-radius:50%;background:#27c93f"></div>
+            <div style="margin-left:auto;color:var(--muted);font-size:12px">preview</div>
+          </div>
+
+          <div class="screen" id="screen">
+            <div class="terminal-line">user@anisite:~$ git clone https://example.com/animated-site</div>
+            <div class="terminal-line">user@anisite:~$ cd animated-site</div>
+            <div class="terminal-line">user@anisite:~$ open index.html</div>
+            <div class="terminal-line">→ Enjoy the smooth micro-interactions ✨</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="features" style="margin-bottom:18px">
+        <h2 class="glow">Features</h2>
+        <div class="grid" style="margin-top:12px">
+          <article class="card reveal">
+            <h3>CSS-first animation</h3>
+            <p>All motion is controlled with easy-to-edit CSS keyframes — lightweight and GPU-friendly.</p>
+          </article>
+
+          <article class="card reveal">
+            <h3>Responsive layout</h3>
+            <p>Grid and flexible units ensure the site looks great on mobile, tablet and desktop.</p>
+          </article>
+
+          <article class="card reveal">
+            <h3>Interactive preview</h3>
+            <p>Hover effects, floating elements and a tiny typed terminal bring the page to life.</p>
+          </article>
+
+          <article class="card reveal">
+            <h3>Single-file, zero-deps</h3>
+            <p>Everything is in one HTML file — copy to any server or open locally instantly.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="examples" style="margin-top:18px">
+        <h2 class="glow">Examples</h2>
+        <div class="grid" style="margin-top:12px">
+          <div class="card reveal">
+            <h3>Animated cards</h3>
+            <p>Cards lift and cast a deeper shadow on hover to indicate interactivity.</p>
+          </div>
+
+          <div class="card reveal">
+            <h3>Floating background</h3>
+            <p>Large blurred gradient blobs move subtly to create depth without distraction.</p>
+          </div>
+
+          <div class="card reveal">
+            <h3>Reveal on scroll</h3>
+            <p>Elements appear smoothly as they enter the viewport using a tiny script below.</p>
+          </div>
+
+          <div class="card reveal">
+            <h3>Tiny JS enhancements</h3>
+            <p>Only a few lines of vanilla JS are used for typing and scroll-reveal — easy to tweak.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="contact" style="margin-top:18px">
+        <h2 class="glow">Stay in touch</h2>
+        <div style="margin-top:10px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+          <form onsubmit="subscribe(event)" style="display:flex;gap:8px;align-items:center;">
+            <input type="email" id="email" placeholder="your@email.com" required />
+            <button class="btn primary" type="submit">Subscribe</button>
+          </form>
+
+          <div style="color:var(--muted);font-size:13px">Or email: hello@anisite.example</div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div>© AniSite — built with ❤️ • Created by Subhrajeet in Bhubaneswar (ଓଡିଶା)</div>
+      <div>Made for demo • Open-source friendly</div>
+    </footer>
+
+    <!-- small scripts for typing & reveal -->
+    <script>
+      // Reveal elements on scroll (very tiny)
+      function revealOnScroll(){
+        const elems = document.querySelectorAll('.reveal');
+        const top = window.innerHeight * 0.82;
+        elems.forEach(el=>{
+          const r = el.getBoundingClientRect();
+          if(r.top < top) el.classList.add('visible');
+        });
+      }
+      window.addEventListener('scroll', revealOnScroll);
+      window.addEventListener('load', ()=>{
+        revealOnScroll();
+
+        // tiny typing effect in the demo screen
+        const lines = Array.from(document.querySelectorAll('.terminal-line'));
+        lines.forEach((el,i)=>{
+          const text = el.textContent;
+          el.textContent = '';
+          setTimeout(()=>{
+            let idx=0;const speed=18;
+            const t = setInterval(()=>{
+              el.textContent += text[idx++]||'';
+              if(idx>text.length) clearInterval(t);
+            }, speed);
+          }, 350 + i*200);
+        });
+      });
+
+      // subscribe mock
+      function subscribe(e){
+        e.preventDefault();
+        const email = document.getElementById('email').value;
+        alert('Thanks! Subscribed: ' + email);
+        document.getElementById('email').value = '';
+      }
+
+      // demo button: animate the terminal lines again
+      document.getElementById('demoBtn').addEventListener('click', ()=>{
+        const lines = document.querySelectorAll('.terminal-line');
+        lines.forEach((el)=>el.style.opacity=0);
+        // reset and replay
+        lines.forEach((el,i)=>{
+          el.style.opacity=1;el.textContent='';
+          const text = el.getAttribute('data-full') || el.dataset.full || el.dataset.full === '' ? el.dataset.full : el.textContent;
+        });
+        // quick replay: rebuild text
+        const texts = ['user@anisite:~$ git clone https://example.com/animated-site','user@anisite:~$ cd animated-site','user@anisite:~$ open index.html','→ Enjoy the smooth micro-interactions ✨'];
+        lines.forEach((el,i)=>{
+          setTimeout(()=>{
+            let k=0;const speed=12;const txt=texts[i]||'';
+            const t=setInterval(()=>{ el.textContent += txt[k++]||''; if(k>txt.length) clearInterval(t); }, speed);
+          }, 200 + i*140);
+        });
+      });
+    </script>
+
+  </div>
+</body>
+</html>
